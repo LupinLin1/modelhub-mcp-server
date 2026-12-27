@@ -1,0 +1,68 @@
+{
+  "name": "@modelhub-cc/mcp-server",
+  "version": "0.1.0",
+  "description": "Official ModelHub MCP Server — zero-auth live pricing & catalog plus Seedance 2.0/2.5/2.6 video, Seedream/GPT Image/Nano Banana image, Seed Audio 1.5, and Gemini 4/Claude LLM generation",
+  "license": "MIT",
+  "author": "ModelHub <support@modelhub.cc>",
+  "homepage": "https://modelhub.cc/?utm_source=mcp&utm_medium=github",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LupinLin1/modelhub-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LupinLin1/modelhub-mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "modelhub",
+    "seedance",
+    "seedream",
+    "seed-audio",
+    "gpt-image",
+    "nano-banana",
+    "gemini",
+    "claude",
+    "video-generation",
+    "image-generation",
+    "ai-api"
+  ],
+  "type": "module",
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "bin": {
+    "modelhub-mcp-server": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc && node -e \"import('node:fs').then(fs => fs.chmodSync('dist/index.js', 0o755))\"",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:smoke": "vitest run tests/smoke",
+    "prepublishOnly": "npm run build && npm run test:unit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}
