@@ -228,14 +228,14 @@ export const PricingResponseSchema = z
       .passthrough(),
     free_starter_credits: FreeStarterCreditsSchema,
     monthly_tiered_discounts: MonthlyTieredDiscountsSchema,
-    llm_billing: LlmBillingMetaSchema,
+    llm_billing: LlmBillingMetaSchema.optional(),
     counts: z
       .object({
         total: z.number(),
         video: z.number(),
         image: z.number(),
         audio: z.number(),
-        llm: z.number(),
+        llm: z.number().optional(),
       })
       .passthrough(),
     models: z.array(PricingModelSchema),

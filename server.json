@@ -1,0 +1,51 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.modelhub-cc/modelhub-mcp-server",
+  "title": "ModelHub",
+  "description": "Official ModelHub MCP server for live pricing, catalog, and video/image/audio/LLM generation",
+  "version": "0.1.0",
+  "websiteUrl": "https://modelhub.cc/?utm_source=mcp&utm_medium=github",
+  "repository": {
+    "url": "https://github.com/modelhub-cc/modelhub-mcp-server",
+    "source": "github",
+    "id": "1513158503"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@modelhub-cc/mcp-server",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MODELHUB_API_KEY",
+          "description": "Optional ModelHub pk_... API key for video, image, audio, and LLM generation. Omit for zero-auth pricing & catalog queries.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true,
+          "placeholder": "pk_your_modelhub_api_key"
+        },
+        {
+          "name": "MODELHUB_BASE_URL",
+          "description": "Optional API base URL override.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false,
+          "default": "https://modelhub.cc"
+        },
+        {
+          "name": "MODELHUB_CACHE_TTL_MS",
+          "description": "Optional in-memory cache TTL in milliseconds for /api/pricing and /v1/models.",
+          "isRequired": false,
+          "format": "number",
+          "isSecret": false,
+          "default": "300000"
+        }
+      ]
+    }
+  ]
+}

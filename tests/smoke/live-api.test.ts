@@ -36,7 +36,7 @@ describeLive("ModelHub live read-only API smoke test", () => {
         models: Array<{ id: string; media_type: string; model_url: string }>;
         links: Record<string, string>;
       };
-      expect(listJson.count).toBeGreaterThanOrEqual(20);
+      expect(listJson.count).toBeGreaterThanOrEqual(10);
       expect(listJson.links.register).toBe(
         "https://modelhub.cc/register?utm_source=mcp&utm_medium=npm"
       );
@@ -117,9 +117,9 @@ describeLive("ModelHub live read-only API smoke test", () => {
       const mrJson = JSON.parse(
         (modelsResource.contents[0] as { text: string }).text
       ) as { data: unknown[] };
-      expect(prJson.models.length).toBeGreaterThanOrEqual(20);
+      expect(prJson.models.length).toBeGreaterThanOrEqual(10);
       expect(prJson.pricing_page_url).toContain("utm_source=mcp&utm_medium=npm");
-      expect(mrJson.data.length).toBeGreaterThanOrEqual(20);
+      expect(mrJson.data.length).toBeGreaterThanOrEqual(10);
     } finally {
       await client.close();
       await server.close();

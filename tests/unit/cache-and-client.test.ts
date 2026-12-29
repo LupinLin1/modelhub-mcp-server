@@ -5,7 +5,7 @@ import {
   ModelHubApiError,
   ModelHubClient,
 } from "../../src/client.js";
-import { createJsonResponse } from "../fixtures/sample-data.js";
+import { createJsonResponse, SAMPLE_PRICING } from "../fixtures/sample-data.js";
 
 describe("TtlCache and ModelHubClient edge cases", () => {
   it("deduplicates concurrent loads and expires entries after TTL", async () => {
@@ -98,5 +98,26 @@ describe("TtlCache and ModelHubClient edge cases", () => {
     expect(result.timed_out).toBe(true);
     expect(result.polls).toBeGreaterThanOrEqual(2);
     expect(result.task.status).toBe("in_progress");
+  });
+
+  it("parses /api/pricing cleanly when optional llm_billing and counts.llm are omitted", async () => {
+    const { llm_billing: _omittedBilling, counts, ...rest } = SAMPLE_PRICING;
+    const { llm: _omittedLlmCount, ...restCounts } = counts;
+    const fetchMock = vi.fn(async () =>
+      createJsonResponse({
+        ...rest,
+        counts: restCounts,
+      })
+    );
+
+    const client = new ModelHubClient({
+      apiKey: undefined,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    const parsed = await client.getPricing({ bypassCache: true });
+    expect(parsed.llm_billing).toBeUndefined();
+    expect(parsed.counts.llm).toBeUndefined();
+    expect(parsed.models.length).toBe(SAMPLE_PRICING.models.length);
   });
 });

@@ -1,6 +1,6 @@
 # ModelHub MCP Server (`@modelhub-cc/mcp-server`)
 
-[![CI](https://github.com/LupinLin1/modelhub-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/LupinLin1/modelhub-mcp-server/actions/workflows/ci.yml)
+[![CI](https://github.com/modelhub-cc/modelhub-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/modelhub-cc/modelhub-mcp-server/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org)
 
