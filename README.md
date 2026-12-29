@@ -172,6 +172,17 @@ npm run test:smoke    # Live read-only smoke test against modelhub.cc
 npm pack --dry-run    # Inspect publishable tarball contents
 ```
 
+### Maintainer Release Guide (npm Trusted Publishing via OIDC)
+
+1. **Bootstrap first release (`0.1.0`) locally with 2FA**: npm Trusted Publishing requires the package page to already exist on npmjs.com, so run `npm publish --access public` once locally with 2FA / OTP to create `@modelhub-cc/mcp-server@0.1.0`.
+2. **Bind Trusted Publisher on npmjs.com**: open `@modelhub-cc/mcp-server` → **Settings** → **Trusted Publishers** → **GitHub Actions**, and bind:
+   - **Organization or user**: `modelhub-cc`
+   - **Repository**: `modelhub-mcp-server`
+   - **Workflow filename**: `publish.yml`
+   - **Environment**: *(leave blank)*
+3. **Automated subsequent releases**: bump `version` in `package.json` (and `server.json`), merge to `main`, then create and publish a GitHub Release (or manually run **Actions → Publish to npm → Run workflow**). `.github/workflows/publish.yml` runs `npm ci`, `typecheck`, `build`, `test:unit`, and `npm publish --provenance --access public` using GitHub Actions OIDC with no long-lived `NPM_TOKEN` secret.
+4. **Official MCP Registry (`server.json`)**: kept decoupled from `publish.yml` so registry preview changes never block npm publishing; once the new version is live on npmjs.com, publish `server.json` (`io.github.modelhub-cc/modelhub-mcp-server`) via `mcp-publisher`.
+
 ## License
 
 MIT © [LupinLin1](LICENSE)

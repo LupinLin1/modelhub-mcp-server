@@ -1,0 +1,84 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-npm:
+    name: Publish @modelhub-cc/mcp-server (OIDC)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+          cache: npm
+
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        run: |
+          CURRENT_NPM="$(npm --version)"
+          echo "Detected npm: ${CURRENT_NPM}"
+          if ! node -e '
+            const cur = process.argv[1].split(".").map((n) => Number.parseInt(n, 10));
+            const min = [11, 5, 1];
+            const ok =
+              cur[0] > min[0] ||
+              (cur[0] === min[0] && cur[1] > min[1]) ||
+              (cur[0] === min[0] && cur[1] === min[1] && cur[2] >= min[2]);
+            process.exit(ok ? 0 : 1);
+          ' "${CURRENT_NPM}"; then
+            echo "Upgrading npm to latest (>= 11.5.1 required for OIDC Trusted Publishing)..."
+            npm install -g npm@latest
+          fi
+          FINAL_NPM="$(npm --version)"
+          echo "Using npm: ${FINAL_NPM}"
+          node -e '
+            const cur = process.argv[1].split(".").map((n) => Number.parseInt(n, 10));
+            const min = [11, 5, 1];
+            const ok =
+              cur[0] > min[0] ||
+              (cur[0] === min[0] && cur[1] > min[1]) ||
+              (cur[0] === min[0] && cur[1] === min[1] && cur[2] >= min[2]);
+            if (!ok) {
+              console.error(`npm ${process.argv[1]} is below required 11.5.1`);
+              process.exit(1);
+            }
+          ' "${FINAL_NPM}"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify executable shebang in dist/index.js
+        run: |
+          head -n 1 dist/index.js | grep -qx '#!/usr/bin/env node'
+          test -x dist/index.js
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Publish to npm via Trusted Publishing (OIDC)
+        run: npm publish --provenance --access public
